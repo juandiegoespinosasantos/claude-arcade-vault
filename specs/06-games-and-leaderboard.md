@@ -1,6 +1,6 @@
 # SPEC 06 — Games table and leaderboard
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 04, SPEC 05
 > **Date:** 2026-11-25
 > **Objective:** Move the game catalog and the leaderboards to Supabase, and save real game scores through a validated Server Action.
@@ -212,42 +212,42 @@ Before step 1, read the relevant guides in `node_modules/next/dist/docs/` (per `
 
 Database:
 
-- [ ] `supabase/migrations/` contains the schema and seed migrations, and Supabase lists both as applied.
-- [ ] `games` has 9 rows and a fresh seed has 15 rows in `scores` per game, all with `is_seed = true`.
-- [ ] With the publishable key, `select` works on `games`, `scores` and `game_stats`, while insert, update and delete on both tables fail.
-- [ ] Inserting a score with an empty name, an 11-character name, a negative score or an unknown `game_id` fails, even with the secret key.
+- [x] `supabase/migrations/` contains the schema and seed migrations, and Supabase lists both as applied.
+- [x] `games` has 9 rows and a fresh seed has 15 rows in `scores` per game, all with `is_seed = true`.
+- [x] With the publishable key, `select` works on `games`, `scores` and `game_stats`, while insert, update and delete on both tables fail.
+- [x] Inserting a score with an empty name, an 11-character name, a negative score or an unknown `game_id` fails, even with the secret key.
 
 Reads:
 
-- [ ] `GAMES`, `getGame` from `lib/games.ts` and `seededScores` no longer exist.
-- [ ] The library shows 9 cards with "ASTEROIDS" first, the home preview shows the first 6, and the Hall of Fame shows 9 tabs.
-- [ ] Changing a game title in the database appears in the app within 5 minutes without a rebuild.
-- [ ] Each card and detail page shows the maximum saved score of that game, and "Partidas" shows its row count.
-- [ ] The detail page shows the top 10 rows in ranking order, and the same name can appear more than once.
-- [ ] The Hall of Fame shows the top 3 on the podium and the top 12 in the table for the selected game.
-- [ ] A game with no scores shows "AÚN NO HAY PUNTUACIONES" and "—" as best score, without crashing the podium.
-- [ ] "TU MEJOR MARCA" shows the best score, real rank and date for the `av_user` name, and is hidden with no user or no score for that game.
-- [ ] `/juego/id-inexistente` and `/juego/id-inexistente/jugar` show the 404 page.
-- [ ] When a Supabase read fails at runtime, the affected area shows "NO SE PUDIERON CARGAR LOS DATOS." with a "REINTENTAR" button that recovers once the connection returns.
+- [x] `GAMES`, `getGame` from `lib/games.ts` and `seededScores` no longer exist.
+- [x] The library shows 9 cards with "ASTEROIDS" first, the home preview shows the first 6, and the Hall of Fame shows 9 tabs.
+- [x] Changing a game title in the database appears in the app within 5 minutes without a rebuild.
+- [x] Each card and detail page shows the maximum saved score of that game, and "Partidas" shows its row count.
+- [x] The detail page shows the top 10 rows in ranking order, and the same name can appear more than once.
+- [x] The Hall of Fame shows the top 3 on the podium and the top 12 in the table for the selected game.
+- [x] A game with no scores shows "AÚN NO HAY PUNTUACIONES" and "—" as best score, without crashing the podium.
+- [x] "TU MEJOR MARCA" shows the best score, real rank and date for the `av_user` name, and is hidden with no user or no score for that game.
+- [x] `/juego/id-inexistente` and `/juego/id-inexistente/jugar` show the 404 page.
+- [x] When a Supabase read fails at runtime, the affected area shows "NO SE PUDIERON CARGAR LOS DATOS." with a "REINTENTAR" button that recovers once the connection returns.
 
 Writes:
 
-- [ ] Saving an ASTEROIDS score inserts exactly one row with `is_seed = false` and adds one `av_scores` entry.
-- [ ] The saved score appears on the next visit to the detail page and the Hall of Fame, without waiting for cache expiry.
-- [ ] While saving, the button is disabled and reads "GUARDANDO…", and double clicking inserts only one row.
-- [ ] With the insert failing, the modal shows "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO." and "REINTENTAR", and retrying adds no second `av_scores` entry.
-- [ ] The button "GUARDAR PUNTUACIÓN" is disabled while the name is empty.
-- [ ] Calling the action with a simulated game, a decimal score, a score above 10000000 or a blank name returns `VALIDATION` and inserts nothing.
-- [ ] The 11th submission from the same IP within 10 minutes shows "DEMASIADOS ENVÍOS. ESPERA UNOS MINUTOS." and inserts nothing.
-- [ ] Saving a score of a simulated game writes only to `av_scores` and shows "PUNTUACIÓN GUARDADA".
-- [ ] Choosing "JUGAR DE NUEVO" while a save is in progress starts a clean game, and the late result does not change its modal.
+- [x] Saving an ASTEROIDS score inserts exactly one row with `is_seed = false` and adds one `av_scores` entry.
+- [x] The saved score appears on the next visit to the detail page and the Hall of Fame, without waiting for cache expiry.
+- [x] While saving, the button is disabled and reads "GUARDANDO…", and double clicking inserts only one row.
+- [x] With the insert failing, the modal shows "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO." and "REINTENTAR", and retrying adds no second `av_scores` entry.
+- [x] The button "GUARDAR PUNTUACIÓN" is disabled while the name is empty.
+- [x] Calling the action with a simulated game, a decimal score, a score above 10000000 or a blank name returns `VALIDATION` and inserts nothing.
+- [x] The 11th submission from the same IP within 10 minutes shows "DEMASIADOS ENVÍOS. ESPERA UNOS MINUTOS." and inserts nothing.
+- [x] Saving a score of a simulated game writes only to `av_scores` and shows "PUNTUACIÓN GUARDADA".
+- [x] Choosing "JUGAR DE NUEVO" while a save is in progress starts a clean game, and the late result does not change its modal.
 
 General:
 
-- [ ] `npm run lint` and `npm run build` finish without errors.
-- [ ] `SUPABASE_SECRET_KEY` appears in no tracked file with a real value and nowhere in the client bundle.
-- [ ] The home activity widgets are unchanged.
-- [ ] No console errors or hydration warnings on any route, with and without `av_user`.
+- [x] `npm run lint` and `npm run build` finish without errors.
+- [x] `SUPABASE_SECRET_KEY` appears in no tracked file with a real value and nowhere in the client bundle.
+- [x] The home activity widgets are unchanged.
+- [x] No console errors or hydration warnings on any route, with and without `av_user`.
 
 ---
 
