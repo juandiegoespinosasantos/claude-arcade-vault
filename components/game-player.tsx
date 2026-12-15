@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { submitScore } from "@/app/juego/[id]/jugar/actions";
 import { AsteroidsCanvas } from "@/components/asteroids/asteroids-canvas";
 import { useAuth } from "@/components/auth-provider";
 import type { Game } from "@/lib/games";
+import { SCORE_ERROR_MESSAGES, type SubmitScoreResult } from "@/lib/scores";
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
+
+type SaveState =
+  | { status: "idle" | "saving" | "saved" }
+  | { status: "error"; error: Extract<SubmitScoreResult, { ok: false }>["error"] };
 
 export function GamePlayer({ game }: { game: Game }) {
   const { user, saveScore } = useAuth();
@@ -21,7 +27,11 @@ export function GamePlayer({ game }: { game: Game }) {
   const [run, setRun] = useState(0);
   // null = not edited yet; falls back to the logged-in user (read after mount) or guest.
   const [nameInput, setNameInput] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [save, setSave] = useState<SaveState>({ status: "idle" });
+  // Changes with every run, so a late save result cannot touch the next game.
+  const saveRunRef = useRef(0);
+  // A retry must not add a second local entry.
+  const storedLocallyRef = useRef(false);
 
   const name = nameInput ?? user?.name ?? "INVITADO";
   const isReal = game.engine === "asteroids";
@@ -43,7 +53,9 @@ export function GamePlayer({ game }: { game: Game }) {
   const resetRun = () => {
     setPaused(false);
     setOver(null);
-    setSaved(false);
+    setSave({ status: "idle" });
+    saveRunRef.current += 1;
+    storedLocallyRef.current = false;
   };
 
   const restart = () => {
@@ -60,10 +72,35 @@ export function GamePlayer({ game }: { game: Game }) {
     if (!over) setOver("quit");
   };
 
-  const handleSave = () => {
-    saveScore({ game: game.id, score, name });
-    setSaved(true);
+  const handleSave = async () => {
+    if (!storedLocallyRef.current) {
+      saveScore({ game: game.id, score, name });
+      storedLocallyRef.current = true;
+    }
+    // Simulated scores stay in this browser.
+    if (!isReal) {
+      setSave({ status: "saved" });
+      return;
+    }
+
+    const saveRun = saveRunRef.current;
+    setSave({ status: "saving" });
+    let result: SubmitScoreResult;
+    try {
+      result = await submitScore({ gameId: game.id, name, score });
+    } catch {
+      // The request itself failed, e.g. the connection dropped.
+      result = { ok: false, error: "SAVE_FAILED" };
+    }
+    if (saveRun !== saveRunRef.current) return;
+    setSave(
+      result.ok
+        ? { status: "saved" }
+        : { status: "error", error: result.error },
+    );
   };
+
+  const saving = save.status === "saving";
 
   return (
     <div className="av-player fade-in">
@@ -166,19 +203,36 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setNameInput(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
-                <button className="btn yellow" onClick={handleSave}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
+            {save.status !== "saved" ? (
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setNameInput(e.target.value.toUpperCase().slice(0, 10))
+                    }
+                    placeholder="TUS INICIALES"
+                    aria-label="Tus iniciales"
+                    disabled={saving}
+                  />
+                  <button
+                    className="btn yellow"
+                    onClick={handleSave}
+                    disabled={saving || !name.trim()}
+                  >
+                    {saving
+                      ? "GUARDANDO…"
+                      : save.status === "error"
+                        ? "REINTENTAR"
+                        : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                {save.status === "error" && (
+                  <p className="save-error" role="alert">
+                    {SCORE_ERROR_MESSAGES[save.error]}
+                  </p>
+                )}
+              </>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}
