@@ -3,6 +3,8 @@
 
 export const CONTACT_RATE = { max: 3, windowMs: 10 * 60 * 1000 } as const;
 
+export const SCORE_RATE = { max: 10, windowMs: 10 * 60 * 1000 } as const;
+
 const hits = new Map<string, number[]>();
 
 /** Registers a hit for `key`. Returns false when the key is over the limit. */

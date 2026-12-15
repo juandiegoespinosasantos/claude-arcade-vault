@@ -1,15 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { Resend } from "resend";
+import { clientIp } from "@/lib/client-ip";
 import { validateContact, type ContactResult } from "@/lib/contact";
 import { rateLimit } from "@/lib/rate-limit";
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  const forwarded = h.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
-}
 
 /**
  * Sends the contact form to the team inbox via Resend.
