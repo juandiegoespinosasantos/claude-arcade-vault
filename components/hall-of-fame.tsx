@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/components/auth-provider";
+import { PersonalBest } from "@/components/personal-best";
 import type { Game } from "@/lib/games";
 import type { ScoreRow } from "@/lib/scores";
 
@@ -21,6 +23,10 @@ export function HallOfFame({
 }) {
   const [tab, setTab] = useState(games[0].id);
   const rows = scores[tab] ?? [];
+  const game = games.find((g) => g.id === tab) ?? games[0];
+  const { user } = useAuth();
+  // Saved names are trimmed and uppercased, so match them the same way.
+  const name = user?.name.trim().toUpperCase();
 
   return (
     <div className="av-hall fade-in">
@@ -82,6 +88,15 @@ export function HallOfFame({
                 <div className="dt">{r.date}</div>
               </div>
             ))}
+            {name && (
+              <PersonalBest
+                key={`${tab}:${name}`}
+                gameId={tab}
+                gameTitle={game.title}
+                name={name}
+                delay={rows.length * 50 + 50}
+              />
+            )}
           </div>
         </>
       )}
