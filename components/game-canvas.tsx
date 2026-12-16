@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import {
-  createAsteroids,
-  type AsteroidsCallbacks,
-  type AsteroidsEngine,
-} from "@/lib/asteroids/engine";
+import type { EngineId } from "@/lib/engines/ids";
+import { ENGINES } from "@/lib/engines/registry";
+import type { GameCallbacks, GameEngine } from "@/lib/engines/types";
 
-type Props = AsteroidsCallbacks & {
+type Props = GameCallbacks & {
+  engine: EngineId;
+  title: string;
   paused: boolean;
   onStart: () => void; // a fresh engine is about to start a new game
 };
 
 /** One mount is one game: change the React `key` to start a new one. */
-export function AsteroidsCanvas({
+export function GameCanvas({
+  engine,
+  title,
   paused,
   onStart,
   onStats,
   onGameOver,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<AsteroidsEngine | null>(null);
+  const engineRef = useRef<GameEngine | null>(null);
   const callbacksRef = useRef({ onStart, onStats, onGameOver });
 
   // Keeps the latest callbacks without recreating the engine.
@@ -33,16 +35,16 @@ export function AsteroidsCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
     callbacksRef.current.onStart();
-    const engine = createAsteroids(canvas, {
+    const instance = ENGINES[engine].create(canvas, {
       onStats: (stats) => callbacksRef.current.onStats(stats),
       onGameOver: (score) => callbacksRef.current.onGameOver(score),
     });
-    engineRef.current = engine;
+    engineRef.current = instance;
     return () => {
-      engine.destroy();
+      instance.destroy();
       engineRef.current = null;
     };
-  }, []);
+  }, [engine]);
 
   useEffect(() => {
     if (paused) engineRef.current?.pause();
@@ -56,7 +58,7 @@ export function AsteroidsCanvas({
       width={800}
       height={600}
       role="img"
-      aria-label="Campo de juego de Asteroids"
+      aria-label={`Campo de juego de ${title}`}
     />
   );
 }

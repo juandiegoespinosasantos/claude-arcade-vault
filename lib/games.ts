@@ -1,3 +1,5 @@
+import type { EngineId } from "@/lib/engines/ids";
+
 export type GameColor = "cyan" | "magenta" | "yellow" | "green";
 export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
 
@@ -9,7 +11,7 @@ export interface Game {
   cat: GameCategory;
   cover: string;
   color: GameColor;
-  engine?: "asteroids"; // present only for games with a real implementation
+  engine?: EngineId; // present only for games with a real implementation
   controls?: string; // detail page input tag; defaults to "TECLADO / TÁCTIL"
 }
 

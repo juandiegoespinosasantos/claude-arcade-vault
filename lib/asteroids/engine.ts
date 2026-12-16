@@ -17,23 +17,7 @@ import {
   Ship,
   W,
 } from "@/lib/asteroids/entities";
-
-export interface AsteroidsStats {
-  score: number;
-  lives: number;
-  level: number;
-}
-
-export interface AsteroidsCallbacks {
-  onStats: (stats: AsteroidsStats) => void; // on start, then only when a value changes
-  onGameOver: (finalScore: number) => void; // exactly once per game
-}
-
-export interface AsteroidsEngine {
-  pause: () => void;
-  resume: () => void;
-  destroy: () => void; // cancels the animation frame and removes every listener
-}
+import type { CreateEngine, GameStats } from "@/lib/engines/types";
 
 type State = "playing" | "dead" | "gameover";
 
@@ -46,10 +30,7 @@ const KILLS_FOR_GUARANTEED_POWERUP = 5;
 const MAX_FRAME_DT = 0.05;
 
 /** Starts a new game immediately. */
-export function createAsteroids(
-  canvas: HTMLCanvasElement,
-  callbacks: AsteroidsCallbacks,
-): AsteroidsEngine {
+export const createAsteroids: CreateEngine = (canvas, callbacks) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D context is not available");
   const ctx: CanvasRenderingContext2D = context;
@@ -77,7 +58,7 @@ export function createAsteroids(
   let lastTime: number | null = null;
   let paused = false;
   let destroyed = false;
-  let reported: AsteroidsStats | null = null;
+  let reported: GameStats | null = null;
   let gameOverReported = false;
   let keys: Record<string, boolean> = {};
   let justPressed: Record<string, boolean> = {};
@@ -320,4 +301,4 @@ export function createAsteroids(
   report();
 
   return { pause, resume, destroy };
-}
+};
