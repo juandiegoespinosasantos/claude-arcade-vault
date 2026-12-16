@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { submitScore } from "@/app/juego/[id]/jugar/actions";
-import { AsteroidsCanvas } from "@/components/asteroids/asteroids-canvas";
 import { useAuth } from "@/components/auth-provider";
+import { GameCanvas } from "@/components/game-canvas";
+import { ENGINES } from "@/lib/engines/registry";
 import type { Game } from "@/lib/games";
 import { SCORE_ERROR_MESSAGES, type SubmitScoreResult } from "@/lib/scores";
 
@@ -22,7 +23,10 @@ export function GamePlayer({ game }: { game: Game }) {
   // "quit" = ended with FIN; "died" = the engine reported game over.
   const [over, setOver] = useState<"quit" | "died" | null>(null);
   // Lives and level reported by a real engine.
-  const [vitals, setVitals] = useState({ lives: LIVES, level: 1 });
+  const initialVitals = game.engine
+    ? ENGINES[game.engine].initial
+    : { lives: LIVES, level: 1 };
+  const [vitals, setVitals] = useState(initialVitals);
   // Each run is a new engine instance.
   const [run, setRun] = useState(0);
   // null = not edited yet; falls back to the logged-in user (read after mount) or guest.
@@ -34,7 +38,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const storedLocallyRef = useRef(false);
 
   const name = nameInput ?? user?.name ?? "INVITADO";
-  const isReal = game.engine === "asteroids";
+  const isReal = game.engine !== undefined;
   const lives = isReal ? vitals.lives : LIVES;
   const level = isReal
     ? vitals.level
@@ -116,12 +120,14 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">
-              {lives > 0 ? "♥ ".repeat(lives).trim() : "—"}
+          {lives !== null && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">
+                {lives > 0 ? "♥ ".repeat(lives).trim() : "—"}
+              </div>
             </div>
-          </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
@@ -142,9 +148,11 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isReal ? (
-            <AsteroidsCanvas
+          {game.engine ? (
+            <GameCanvas
               key={run}
+              engine={game.engine}
+              title={game.title}
               // After "died" the engine keeps running so the explosion finishes.
               paused={paused || over === "quit"}
               onStart={resetRun}

@@ -22,3 +22,4 @@ Key spec constraints (the codebase is still the bare `create-next-app` scaffold,
 ## Skills
 
 - Always use `/frontend-design` skill to design user interfaces.
+- Use `/add-game` to add a playable game with its leaderboard.

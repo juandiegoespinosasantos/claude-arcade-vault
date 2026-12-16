@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { isEngineId } from "@/lib/engines/ids";
 import type { GameCategory, GameColor, GameWithStats } from "@/lib/games";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -32,7 +33,8 @@ export async function getGames(): Promise<GameWithStats[]> {
     cat: g.category as GameCategory,
     cover: g.cover,
     color: g.color as GameColor,
-    engine: (g.engine as GameWithStats["engine"] | null) ?? undefined,
+    // An engine this build does not know falls back to the simulation.
+    engine: isEngineId(g.engine) ? g.engine : undefined,
     controls: g.controls ?? undefined,
     best: statsById.get(g.id)?.best ?? 0,
     plays: statsById.get(g.id)?.plays ?? 0,
